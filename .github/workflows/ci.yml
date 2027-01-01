@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: node tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  wasm:
+    name: rust / wasm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install wasm-bindgen CLI (matching the wasm-bindgen dependency)
+        run: cargo install wasm-bindgen-cli --version 0.2.132 --locked
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+      - name: Rebuild the vendored wasm from the eikogram crate
+        run: bash scripts/build-wasm.sh
+      - run: npm ci
+      - run: npm test

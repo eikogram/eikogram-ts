@@ -1,0 +1,2 @@
+0.1.7
+built with: wasm-bindgen 0.2.132 --target nodejs (eikogram 0.1.7 from crates.io, gradients feature)
